@@ -1,0 +1,16 @@
+# Snakemake >= 8 profile for UC Davis Hive (requires snakemake-executor-plugin-slurm).
+# Usage: snakemake --profile profiles/hive [target]
+executor: slurm
+jobs: 100
+software-deployment-method: conda
+latency-wait: 60
+retries: 1
+rerun-incomplete: true
+printshellcmds: true
+keep-going: true
+
+default-resources:
+  slurm_account: genome-center-grp   # or publicgrp (free tier: 8 CPUs / 128 GB per job on high)
+  slurm_partition: high              # low = preemptible (jobs requeue from the start)
+  runtime: 120                       # minutes; no partition on Hive has a default time
+  mem_mb: 4000

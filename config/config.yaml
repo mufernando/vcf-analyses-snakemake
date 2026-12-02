@@ -1,0 +1,64 @@
+# =============================================================================
+# vcf-analyses-snakemake configuration
+# =============================================================================
+# File discovery: each input type is a directory + a Python regex that is
+# matched (re.fullmatch) against the *basename* of every file in that
+# directory (non-recursive). Named capture groups define the wildcards:
+#   (?P<contig>...)   required for every input type
+#   (?P<sample>...)   required for masks
+# Files that do not match are ignored. VCFs may be plain, bgzipped or BCF;
+# no index is needed.
+# -----------------------------------------------------------------------------
+
+inputs:
+  # REQUIRED: per-contig multi-sample variant VCF/BCF (any ploidy)
+  vcf:
+    dir: /path/to/vcfs
+    regex: '^cohort\.(?P<contig>chr[0-9XY]+)\.vcf\.gz$'
+
+  # REQUIRED: per-sample, per-contig BED of regions INACCESSIBLE to that sample
+  # (plain or gzipped BED). Genotypes falling inside these regions are set to
+  # missing for that sample before filtering/analysis.
+  masks:
+    dir: /path/to/masks
+    regex: '^(?P<sample>[^.]+)\.(?P<contig>chr[0-9XY]+)\.mask\.bed(\.gz)?$'
+
+  # OPTIONAL: per-contig all-sites VCF (variant + invariant sites).
+  # null = no all-sites input.
+  allsites:
+    dir: null
+    regex: '^cohort\.allsites\.(?P<contig>chr[0-9XY]+)\.vcf\.gz$'
+
+# Restrict which contigs are processed (applied after discovery).
+contigs:
+  include: []            # empty = every contig found in inputs.vcf
+  exclude_regex: null    # e.g. '^(chrM|chrUn.*|.*_random)$'
+
+# Optional sample metadata (TSV with header). Columns:
+#   sample      (required) must match the sample IDs in VCF header and masks
+#   population  (optional)
+# null = no metadata.
+samples:
+  metadata: config/samples.tsv
+  # Samples to drop everywhere (e.g. known failures)
+  exclude: []
+
+# -----------------------------------------------------------------------------
+# QC: per-sample metrics on biallelic polymorphic SNPs
+# -----------------------------------------------------------------------------
+qc:
+  # One plot per entry: metrics vs. this covariate. Either "mean_dp" (mean
+  # FORMAT/DP from bcftools stats; 0 if the VCF has no DP) or a numeric column
+  # of samples.metadata.
+  x: [mean_dp]
+  color_by: population   # metadata column for point colour, or null
+  facet_by: null         # metadata column for plot columns (e.g. batch), or null
+
+# -----------------------------------------------------------------------------
+# Mask summary: per-sample masked bp and number of mask blocks
+# -----------------------------------------------------------------------------
+mask_summary:
+  # One plot per entry, comparing samples grouped by this metadata column
+  # (e.g. population, batch). A per-sample plot is always made.
+  group_by: [population]
+  color_by: population   # metadata column for point colour, or null

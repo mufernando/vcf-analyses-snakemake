@@ -1,0 +1,29 @@
+from snakemake.utils import min_version
+
+min_version("8.0")
+
+
+configfile: "config/config.yaml"
+
+
+include: "rules/common.smk"
+include: "rules/qc.smk"
+include: "rules/mask_summary.smk"
+
+
+# Each module adds an `include:` above and its targets here.
+rule all:
+    default_target: True
+    input:
+        qc_targets(),
+        mask_summary_targets(),
+
+
+rule qc:
+    input:
+        qc_targets(),
+
+
+rule mask_summary:
+    input:
+        mask_summary_targets(),

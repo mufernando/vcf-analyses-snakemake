@@ -1,0 +1,17 @@
+# Controller env: runs snakemake itself and submits each rule as a Slurm job.
+# Lives at /quobyte/jrigrp/mrodrigues/opt/micromamba/envs/snakemake (see README).
+# Per-rule tools (bcftools, plink2, pixy, ...) live in workflow/envs/*.yaml and are
+# built by snakemake (--sdm conda), not here.
+#
+# Create on Hive, inside a job (see README):
+#   micromamba create -p /quobyte/jrigrp/mrodrigues/opt/micromamba/envs/snakemake -f environment.yaml
+name: snakemake
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - snakemake>9.27
+  - snakemake-executor-plugin-slurm
+  - polars          # imported at parse time by workflow/rules/common.smk
