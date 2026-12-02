@@ -1,0 +1,11 @@
+# fastmixture is pip-only and source-only; fastmixture.post-deploy.sh builds it.
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - numpy>=2
+  - cython>=3
+  - setuptools
+  - pip
+  - c-compiler

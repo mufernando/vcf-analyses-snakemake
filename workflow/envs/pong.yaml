@@ -1,0 +1,9 @@
+# pong is pip-only and pins numpy<2, so it gets its own env.
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.9
+  - pip
+  - pip:
+      - pong==1.5

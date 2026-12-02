@@ -9,14 +9,28 @@ configfile: "config/config.yaml"
 include: "rules/common.smk"
 include: "rules/qc.smk"
 include: "rules/mask_summary.smk"
+include: "rules/relatedness.smk"
+include: "rules/diversity.smk"
 
 
-# Each module adds an `include:` above and its targets here.
+# Each module adds an `include:` above and its targets here, under its report section
+# title. The report (results/report.html) shows every .html plot and .tsv table listed.
+MODULE_TARGETS = {
+    "QC": qc_targets(),
+    "Mask summary": mask_summary_targets(),
+    "Relatedness": relatedness_targets(),
+    "Diversity": diversity_targets(),
+}
+
+
+include: "rules/report.smk"
+
+
 rule all:
     default_target: True
     input:
-        qc_targets(),
-        mask_summary_targets(),
+        *MODULE_TARGETS.values(),
+        "results/report.html",
 
 
 rule qc:
@@ -27,3 +41,13 @@ rule qc:
 rule mask_summary:
     input:
         mask_summary_targets(),
+
+
+rule relatedness:
+    input:
+        relatedness_targets(),
+
+
+rule diversity:
+    input:
+        diversity_targets(),

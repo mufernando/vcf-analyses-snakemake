@@ -62,3 +62,50 @@ mask_summary:
   # (e.g. population, batch). A per-sample plot is always made.
   group_by: [population]
   color_by: population   # metadata column for point colour, or null
+
+# -----------------------------------------------------------------------------
+# Relatedness: PCA (plink2), admixture (fastmixture + pong), IBD sharing (KING)
+# -----------------------------------------------------------------------------
+# Biallelic SNPs filtered per contig by missingness and MAF. PCA and fastmixture use
+# the LD-pruned subset; KING --ibdseg uses the unpruned set.
+relatedness:
+  maf: 0.05                       # plink2 --maf: drop variants with minor allele freq below this
+  geno: 0.1                       # plink2 --geno: drop variants missing in more than this fraction
+                                  # of samples (applied before --maf); null = no filter
+  indep_pairwise: [50kb, 1, 0.2]  # plink2 --indep-pairwise: window (variants, or bp with kb),
+                                  # step (variants), r^2 threshold; per contig
+  population: population          # metadata column grouping samples in the admixture and
+                                  # kinship plots (pong ind2pop, heatmap strips); or null
+  # KING --ibdseg runs first on all samples; PCA, fastmixture (and the MAF/LD filters)
+  # then use one sample per group of relatives.
+  relatives:
+    min_prop_ibd: 0.177           # KING PropIBD at or above this = relatives. KING's cutoffs:
+                                  # 0.707 duplicates, 0.354 1st, 0.177 2nd, 0.088 3rd degree
+                                  # (diploid); null = keep every sample
+    keep_by: null                 # numeric metadata column: the higher value is kept (e.g.
+                                  # assembly contig N50); null = keep the first by sample name
+  pca:
+    # one row of PC1xPC2, PC2xPC3, PC3xPC4 per colour column (metadata columns)
+    color_discrete: [population]  # categorical colours
+    color_continuous: []          # numeric columns, viridis scale
+  admixture:
+    K: [2, 3, 4]                  # fastmixture runs for each K ...
+    seeds: 10                     # ... with seeds 1..seeds; pong aligns all runs
+
+# -----------------------------------------------------------------------------
+# Diversity: pi and dxy per population (pixy) from the all-sites VCFs; Hudson FST
+# -----------------------------------------------------------------------------
+# pixy runs once per contig at the smallest window size; larger windows and the
+# genome-wide values are sums of its count_diffs / count_comparisons.
+diversity:
+  population: population          # metadata column defining pixy populations
+  window_sizes: [10000, 50000, 100000]  # bp; each a multiple of the smallest
+  min_sites_frac: 0.1             # windowed pi: keep windows where at least this fraction
+                                  # of bp are sites in the all-sites VCF (genome-wide
+                                  # values use every window)
+  include_multiallelic: false     # pixy --include_multiallelic_snps: count multiallelic SNPs
+                                  # (pixy's default drops them from pi, dxy and the site counts)
+  pixy:                           # resources per contig (a 162 Mb contig, 57 haploid samples:
+    threads: 8                    # ~4 min, < 1 GB)
+    mem_mb: 8000
+    runtime: 120                  # minutes

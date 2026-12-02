@@ -1,0 +1,7 @@
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - polars>=1.0
+  - vl-convert-python>=1.7  # vega/vega-lite/vega-embed JS bundled into the page (offline)

@@ -1,0 +1,7 @@
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - pixy=2.2.6
+  - htslib            # pixy calls tabix
